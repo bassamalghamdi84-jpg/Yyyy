@@ -1,601 +1,1004 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>البث المباشر | المغني لايف — almoghani.net</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>almoghani.net AI | مساعد التصميم والبرمجة</title>
+
+  <!-- خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            emeraldDeep: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            goldAccent: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#d4af37',
+              600: '#b48a1c',
+            },
+            obsidian: {
+              900: '#0b0f14',
+              850: '#10161d',
+              800: '#151c25',
+              700: '#1e2733',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg-main: #060d18;
-      --bg-card: #0d1829;
-      --bg-card-hover: #14243d;
-      --border: #1e314d;
-      --brand: #0ea5e9;
-      --brand-glow: rgba(14, 165, 233, 0.25);
-      --live: #f43f5e;
-      --text-main: #f1f5f9;
-      --text-dim: #94a3b8;
+      --accent-primary: #10b981;
+      --accent-primary-dark: #047857;
+      --accent-gold: #d4af37;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    body[data-accent="cyan"] {
+      --accent-primary: #06b6d4;
+      --accent-primary-dark: #0e7490;
+      --accent-gold: #38bdf8;
+    }
+    body[data-accent="burgundy"] {
+      --accent-primary: #e11d48;
+      --accent-primary-dark: #881337;
+      --accent-gold: #fbbf24;
     }
 
     body {
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.6;
+      font-family: 'Cairo', sans-serif;
+    }
+    .accent-bg {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-dark)) !important;
+    }
+    .accent-text {
+      color: var(--accent-gold) !important;
+    }
+    .accent-border {
+      border-color: color-mix(in srgb, var(--accent-gold) 45%, transparent) !important;
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 18px;
+    /* شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    /* الهيدر */
-    header {
-      background: rgba(6, 13, 24, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-inner {
-      height: 64px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text-main);
-      font-weight: 700;
-      font-size: 18px;
-    }
-
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      background: var(--brand);
-      border-radius: 4px;
-      box-shadow: 0 0 12px var(--brand);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .nav-links a {
-      color: var(--text-dim);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover, .nav-links a.active {
-      color: var(--brand);
-    }
-
-    /* قسم المشغل العلوي العريض */
-    .stage-section {
-      padding: 24px 0 30px;
-      background: radial-gradient(circle at top center, rgba(14, 165, 233, 0.12), transparent 65%);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .player-shell {
-      max-width: 980px;
-      margin: 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-
-    .player-header {
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ch-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-live {
-      background: rgba(244, 63, 94, 0.15);
-      color: var(--live);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      padding: 3px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .player-header h1 {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .server-switches {
-      display: flex;
-      gap: 6px;
-    }
-
-    .srv-btn {
-      background: var(--bg-main);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .srv-btn.active {
-      background: var(--brand);
-      color: #060d18;
-      border-color: var(--brand);
-    }
-
-    .ratio-box {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      background: #000;
-    }
-
-    .ratio-box iframe,
-    .ratio-box video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .player-toolbar {
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: rgba(6, 13, 24, 0.5);
-    }
-
-    .tool-btn {
-      background: var(--bg-card-hover);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tool-btn:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
-    /* قسم شبكة القنوات */
-    .catalog-section {
-      padding: 35px 0 60px;
-    }
-
-    .controls-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-bottom: 24px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--bg-card);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--brand);
-      color: #060d18;
-      border-color: var(--brand);
-    }
-
-    .search-input {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
-      min-width: 260px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--brand);
-    }
-
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
-    .channel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .channel-card:hover {
-      background: var(--bg-card-hover);
-      transform: translateY(-3px);
-      border-color: var(--brand);
-    }
-
-    .channel-card.playing {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 2px var(--brand-glow);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .ch-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: rgba(14, 165, 233, 0.12);
-      color: var(--brand);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 18px;
-    }
-
-    .fav-toggle {
+    ::-webkit-scrollbar-track {
       background: transparent;
-      border: none;
-      font-size: 18px;
-      cursor: pointer;
-      color: var(--text-dim);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.55);
+    }
+    #preview-frame-wrapper {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .fav-toggle.saved {
-      color: #facc15;
+    /* اهتزاز عند إدخال رقم سري خاطئ */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
     }
-
-    .card-body h3 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .card-body span {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .watch-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    @media (max-width: 720px) {
-      .nav-links { display: none; }
-      .search-input { width: 100%; }
+    .shake {
+      animation: shake 0.35s ease-in-out;
     }
   </style>
 </head>
-<body>
+<body data-accent="emerald" class="bg-slate-50 text-slate-900 dark:bg-obsidian-900 dark:text-slate-100 h-screen overflow-hidden flex flex-col selection:bg-emerald-500/30">
 
-  <header>
-    <div class="container header-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-dot"></span>
-        <span>المغني لايف — البث المباشر</span>
-      </a>
-      <nav class="nav-links">
-        <a href="index.html">الرئيسية</a>
-        <a href="#" class="active">البث المباشر</a>
-        <a href="/quran">القرآن الكريم</a>
-        <a href="/drama">الدراما</a>
-        <a href="/ai">المساعد الذكي</a>
-      </nav>
+  <!-- ============================================ -->
+  <!-- شاشة القفل بالرقم السري (2121)                -->
+  <!-- ============================================ -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-[100] bg-obsidian-900/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div id="pin-card" class="w-full max-w-sm rounded-3xl bg-obsidian-800/90 border border-goldAccent-500/30 shadow-2xl shadow-black/70 p-7 text-center relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-emerald-500/15 blur-3xl rounded-full pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-amber-500/15 blur-3xl rounded-full pointer-events-none"></div>
+
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl accent-bg border accent-border flex items-center justify-center shadow-lg">
+        <span class="text-white font-extrabold text-2xl">م</span>
+      </div>
+      <h1 class="text-xl font-extrabold text-white mb-1">almoghani.net <span class="accent-text">AI</span></h1>
+      <p class="text-xs text-slate-400 mb-6">أدخل الرقم السري المكون من 4 أرقام للدخول</p>
+
+      <!-- نقاط عرض الرقم السري -->
+      <div id="pin-dots" class="flex items-center justify-center gap-3 mb-4">
+        <span class="w-3.5 h-3.5 rounded-full border border-slate-600 bg-obsidian-900 transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-slate-600 bg-obsidian-900 transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-slate-600 bg-obsidian-900 transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-slate-600 bg-obsidian-900 transition"></span>
+      </div>
+      <p id="pin-error" class="h-4 text-[11px] font-bold text-rose-400 mb-3"></p>
+
+      <!-- لوحة الأرقام -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-3" dir="ltr">
+        <button onclick="pressPin('1')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">1</button>
+        <button onclick="pressPin('2')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">2</button>
+        <button onclick="pressPin('3')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">3</button>
+        <button onclick="pressPin('4')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">4</button>
+        <button onclick="pressPin('5')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">5</button>
+        <button onclick="pressPin('6')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">6</button>
+        <button onclick="pressPin('7')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">7</button>
+        <button onclick="pressPin('8')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">8</button>
+        <button onclick="pressPin('9')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">9</button>
+        <button onclick="clearPin()" class="h-12 rounded-2xl bg-obsidian-900/60 hover:bg-rose-950/60 border border-slate-700/70 text-rose-400 font-bold text-xs transition active:scale-95">مسح</button>
+        <button onclick="pressPin('0')" class="h-12 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-700 border border-slate-700/70 text-white font-bold text-lg transition active:scale-95">0</button>
+        <button onclick="backspacePin()" class="h-12 rounded-2xl bg-obsidian-900/60 hover:bg-obsidian-700 border border-slate-700/70 text-slate-300 font-bold text-sm transition active:scale-95">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="h-14 shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-obsidian-850/90 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- زر طي/فتح الشريط الجانبي الأيمن -->
+      <button id="toggle-sidebar-btn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-obsidian-700 text-slate-600 dark:text-slate-300 transition" title="إظهار / إخفاء القائمة">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+        </svg>
+      </button>
+
+      <!-- الشعار -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl accent-bg border accent-border flex items-center justify-center shadow-lg">
+          <span class="text-white font-extrabold text-sm">م</span>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">almoghani.net</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-goldAccent-500/15 accent-text border accent-border">AI</span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">مساعد التصميم والبرمجة والملفات الكبيرة</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- أدوات الهيدر -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- ألوان الثيم السريعة -->
+      <div class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/70" title="تغيير لون اللوحة">
+        <button onclick="setAccentTheme('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-transparent hover:scale-110 transition" title="زمردي وذهبي"></button>
+        <button onclick="setAccentTheme('cyan')" class="w-4 h-4 rounded-full bg-cyan-500 ring-2 ring-transparent hover:scale-110 transition" title="أزرق سيان"></button>
+        <button onclick="setAccentTheme('burgundy')" class="w-4 h-4 rounded-full bg-rose-600 ring-2 ring-transparent hover:scale-110 transition" title="عنابي فاخر"></button>
+      </div>
+
+      <!-- أزرار التبديل للموبايل بين الشات والمعاينة -->
+      <div class="flex lg:hidden bg-slate-100 dark:bg-obsidian-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700/70">
+        <button id="mobile-tab-chat" onclick="setMobileView('chat')" class="px-2.5 py-1 text-xs font-bold rounded-lg accent-bg text-white transition">المحادثة</button>
+        <button id="mobile-tab-preview" onclick="setMobileView('preview')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 transition">المعاينة</button>
+      </div>
+
+      <!-- زر قفل اللوحة -->
+      <button onclick="lockApp()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-obsidian-800 hover:border-rose-500/60 text-slate-700 dark:text-rose-400 transition" title="قفل اللوحة">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </button>
+
+      <!-- تبديل الوضع الداكن / الفاتح -->
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-obsidian-800 hover:border-goldAccent-500/60 text-slate-700 dark:text-goldAccent-400 transition" title="تبديل المظهر">
+        <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
+
+      <!-- زر محادثة جديدة -->
+      <button onclick="startNewChat()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold shadow-md border border-white/10 transition hover:opacity-90">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>محادثة جديدة</span>
+      </button>
     </div>
   </header>
 
-  <!-- المشغل العلوي -->
-  <section class="stage-section">
-    <div class="container">
-      <div class="player-shell">
-        <div class="player-header">
-          <div class="ch-status">
-            <span class="badge-live">● مباشر</span>
-            <h1 id="current-title">البث المباشر — المغني لايف</h1>
+  <!-- منطقة العمل الرئيسية -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 1. الشريط الجانبي الأيمن -->
+    <aside id="right-sidebar" class="w-72 shrink-0 border-l border-slate-200 dark:border-slate-800/80 bg-white dark:bg-obsidian-850 flex flex-col overflow-hidden transition-all duration-300 z-20 absolute lg:static inset-y-0 right-0 shadow-2xl lg:shadow-none">
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800/70">
+        <button onclick="startNewChat()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-obsidian-800 hover:bg-emerald-100 dark:hover:bg-obsidian-700 text-emerald-800 dark:text-slate-100 border accent-border text-xs font-bold transition">
+          <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>بدء مشروع / محادثة جديدة</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-5">
+        <!-- المشاريع / التصاميم الجاهزة -->
+        <div>
+          <h3 class="text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-2 px-1 flex items-center justify-between">
+            <span>القوالب والتصاميم الجاهزة</span>
+            <span class="accent-text text-[10px]">5</span>
+          </h3>
+          <div class="space-y-1">
+            <button onclick="loadPreset('landing')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 bg-emerald-50/70 dark:bg-obsidian-800 text-emerald-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700/60 hover:border-goldAccent-500/60 transition">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              واجهة موقع almoghani.net
+            </button>
+            <button onclick="loadPreset('dashboard')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              لوحة تحكم الإحصائيات
+            </button>
+            <button onclick="loadPreset('product')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              بطاقة منتج فاخرة
+            </button>
+            <button onclick="loadPreset('login')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              واجهة تسجيل دخول زجاجية
+            </button>
+            <button onclick="loadPreset('bio')" class="w-full text-right px-2.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              صفحة روابط سريعة (Bio)
+            </button>
           </div>
-          <div class="server-switches" id="server-buttons"></div>
         </div>
 
-        <div class="ratio-box">
-          <iframe id="embed-player" src="" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
-          <video id="hls-player" controls playsinline style="display:none;"></video>
+        <!-- تخصيص ألوان اللوحة (للجوال والكمبيوتر) -->
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2.5">ألوان اللوحة</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setAccentTheme('emerald')" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+              <span class="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-500 to-amber-400"></span>
+              <span class="text-[10px] font-bold">زمردي</span>
+            </button>
+            <button onclick="setAccentTheme('cyan')" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-cyan-500 transition">
+              <span class="w-5 h-5 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600"></span>
+              <span class="text-[10px] font-bold">سيان</span>
+            </button>
+            <button onclick="setAccentTheme('burgundy')" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-rose-500 transition">
+              <span class="w-5 h-5 rounded-full bg-gradient-to-br from-rose-600 to-amber-400"></span>
+              <span class="text-[10px] font-bold">عنابي</span>
+            </button>
+          </div>
         </div>
 
-        <div class="player-toolbar">
-          <span id="current-desc" style="font-size:13px; color:var(--text-dim);">اختر أي قناة من الأسفل للتشغيل الفوري</span>
-          <div style="display:flex; gap:8px;">
-            <button class="tool-btn" onclick="reloadStream()">🔄 تحديث البث</button>
-            <button class="tool-btn" onclick="copyPageLink()">🔗 نسخ الرابط</button>
+        <!-- قسم رفع الملفات الكبيرة -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800/80">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <h3 class="text-[11px] font-bold text-slate-500 dark:text-slate-400">مدير الملفات الكبيرة</h3>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Chunked</span>
+          </div>
+
+          <label id="drop-zone" for="large-file-input" class="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-goldAccent-500 dark:hover:border-goldAccent-500/70 bg-slate-50 dark:bg-obsidian-900/60 p-3.5 text-center transition">
+            <input id="large-file-input" type="file" multiple class="hidden" onchange="handleFilesSelected(this.files)" />
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">اسحب الملفات هنا أو اضغط للرفع</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">يدعم الرفع المجزأ (ZIP, PDF, PSD, FIG...)</p>
+          </label>
+
+          <div id="asset-list" class="mt-3 space-y-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/70">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate" dir="ltr">almoghani_brand_kit.zip</p>
+                  <p class="text-[10px] text-emerald-600 dark:text-emerald-400">مكتمل • 1.2 GB (S3)</p>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold">جاهز</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- شبكة القنوات -->
-  <section class="catalog-section">
-    <div class="container">
-      <div class="controls-bar">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="filterTab('all', this)">جميع القنوات</button>
-          <button class="tab-btn" onclick="filterTab('fav', this)">⭐ المفضلة</button>
-          <button class="tab-btn" onclick="filterTab('special', this)">بث خاص</button>
-          <button class="tab-btn" onclick="filterTab('sports', this)">رياضة</button>
-          <button class="tab-btn" onclick="filterTab('news', this)">أخبار</button>
-          <button class="tab-btn" onclick="filterTab('islamic', this)">إسلامية</button>
+      <!-- تذييل الشريط الجانبي -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center gap-2.5 bg-slate-50/70 dark:bg-obsidian-900/60">
+        <div class="w-8 h-8 rounded-full accent-bg text-white font-extrabold text-xs flex items-center justify-center">م</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold truncate">حساب almoghani.net</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">محمي برقم سري • تخزين سحابي</p>
         </div>
+      </div>
+    </aside>
 
-        <input type="text" class="search-input" id="search-box" placeholder="ابحث باسم القناة..." oninput="renderGrid()">
+    <!-- 2. منطقة المحادثة الوسطى -->
+    <main id="chat-panel" class="flex-1 flex flex-col min-w-0 bg-slate-50/50 dark:bg-obsidian-900 relative">
+      <!-- شريط الأزرار السريعة -->
+      <div class="shrink-0 px-3 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800/60 flex items-center gap-2 overflow-x-auto bg-white/60 dark:bg-obsidian-850/50 backdrop-blur-sm">
+        <span class="text-[11px] font-bold text-slate-400 shrink-0 ml-1">تصاميم سريعة:</span>
+        <button onclick="sendQuickPrompt('صمم واجهة هبوط عصرية لموقع almoghani.net')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-goldAccent-500 text-slate-700 dark:text-slate-200 transition">
+          ✨ واجهة هبوط
+        </button>
+        <button onclick="sendQuickPrompt('أنشئ لوحة تحكم إحصائيات تفاعلية بالوضع الداكن')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-goldAccent-500 text-slate-700 dark:text-slate-200 transition">
+          📊 لوحة تحكم
+        </button>
+        <button onclick="sendQuickPrompt('صمم بطاقة منتج فاخرة بلمسة ذهبية')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-goldAccent-500 text-slate-700 dark:text-slate-200 transition">
+          🛍️ بطاقة منتج
+        </button>
+        <button onclick="loadPreset('login')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-goldAccent-500 text-slate-700 dark:text-slate-200 transition">
+          🔐 تسجيل دخول
+        </button>
+        <button onclick="loadPreset('bio')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-goldAccent-500 text-slate-700 dark:text-slate-200 transition">
+          🔗 روابط (Bio)
+        </button>
       </div>
 
-      <div class="grid-cards" id="channels-grid"></div>
-    </div>
-  </section>
+      <!-- قائمة الرسائل -->
+      <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-5">
+        <div class="flex items-start gap-3 max-w-3xl">
+          <div class="w-8 h-8 shrink-0 rounded-xl accent-bg border accent-border flex items-center justify-center text-white font-extrabold text-xs">م</div>
+          <div class="flex-1 rounded-2xl rounded-tr-sm bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/70 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-extrabold accent-text">مساعد almoghani.net AI</span>
+              <span class="text-[10px] text-slate-400">متصل الآن</span>
+            </div>
+            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              أهلاً بك! اللوحة محمية الآن برقم سري. يمكنك تجربة <strong>الألوان الجديدة</strong> من الأعلى أو الشريط الجانبي، واختيار أحد <strong>القوالب الجاهزة (5 تصاميم)</strong> لعرضها فوراً في المعاينة الحية.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- منطقة إدخال الرسائل -->
+      <div class="shrink-0 p-3 sm:p-4 bg-gradient-to-t from-slate-100 via-slate-50/95 to-transparent dark:from-obsidian-900 dark:via-obsidian-900/95 dark:to-transparent">
+        <div class="max-w-3xl mx-auto rounded-2xl bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/90 shadow-lg focus-within:border-goldAccent-500/60 transition p-2">
+          <textarea id="chat-input" rows="2" placeholder="اكتب طلب التصميم، أو الصق الكود هنا... (Enter للإرسال)" class="w-full resize-none bg-transparent text-sm px-2.5 py-1.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"></textarea>
+
+          <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-700/60 px-1">
+            <div class="flex items-center gap-1">
+              <label for="large-file-input" class="cursor-pointer p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-obsidian-700 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition" title="إرفاق ملف كبير">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
+                </svg>
+              </label>
+              <button onclick="insertCodeSnippet()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-obsidian-700 text-slate-500 dark:text-slate-400 hover:text-goldAccent-500 transition" title="لصق كود سريع">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                </svg>
+              </button>
+              <span class="hidden sm:inline text-[10px] text-slate-400 mr-1">يدعم رفع ملفات كبيرة عبر التخزين المجزأ</span>
+            </div>
+
+            <button onclick="sendMessage()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold shadow-md transition hover:opacity-90">
+              <span>إرسال</span>
+              <svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. اللوحة التفاعلية اليسرى -->
+    <section id="preview-panel" class="hidden lg:flex w-full lg:w-[46%] xl:w-[48%] shrink-0 border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-obsidian-850 flex-col overflow-hidden">
+      <div class="h-12 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2 bg-slate-50 dark:bg-obsidian-850">
+        <div class="flex items-center bg-slate-200/70 dark:bg-obsidian-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700/60">
+          <button id="tab-preview-btn" onclick="switchSandboxTab('preview')" class="px-3 py-1 rounded-lg text-xs font-bold accent-bg text-white shadow-sm transition">
+            المعاينة الحية
+          </button>
+          <button id="tab-code-btn" onclick="switchSandboxTab('code')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            الكود
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div id="viewport-controls" class="hidden sm:flex items-center bg-slate-200/70 dark:bg-obsidian-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700/60">
+            <button onclick="setPreviewSize('desktop')" data-size="desktop" class="vp-btn p-1.5 rounded-lg bg-white dark:bg-obsidian-700 accent-text transition" title="ديسكتوب">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+              </svg>
+            </button>
+            <button onclick="setPreviewSize('tablet')" data-size="tablet" class="vp-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition" title="تابلت">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5h3m-6.75 2.25h10.5a2.25 2.25 0 002.25-2.25v-15a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 4.5v15a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </button>
+            <button onclick="setPreviewSize('mobile')" data-size="mobile" class="vp-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition" title="موبايل">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+              </svg>
+            </button>
+          </div>
+
+          <button onclick="copyCurrentCode()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-obsidian-800 hover:border-goldAccent-500 text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-3.5 h-3.5 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span id="copy-btn-text">نسخ الكود</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="sandbox-preview-container" class="flex-1 overflow-auto bg-slate-200/70 dark:bg-[#070a0e] p-3 flex justify-center items-start">
+        <div id="preview-frame-wrapper" class="w-full h-full min-h-[520px] rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700/80 shadow-2xl bg-white">
+          <iframe id="live-preview-iframe" sandbox="allow-scripts" class="w-full h-full border-0 bg-white" title="المعاينة الحية للتصميم"></iframe>
+        </div>
+      </div>
+
+      <div id="sandbox-code-container" class="hidden flex-1 overflow-hidden bg-obsidian-900 text-emerald-100 p-3 flex flex-col">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1" dir="ltr">
+          <span id="active-filename" class="font-mono accent-text">landing-almoghani.html</span>
+          <span>HTML / Tailwind CSS</span>
+        </div>
+        <textarea id="code-editor" dir="ltr" oninput="syncCodeToPreview()" class="flex-1 w-full rounded-xl bg-[#070b10] border border-slate-800 p-3 font-mono text-xs leading-relaxed text-emerald-200 focus:outline-none focus:border-emerald-600 resize-none"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden px-4 py-2.5 rounded-xl bg-obsidian-800 text-white border accent-border shadow-2xl text-xs font-bold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full accent-bg"></span>
+    <span id="toast-message">تم التنفيذ بنجاح</span>
+  </div>
 
   <script>
-    // ضع رابط التضمين الخاص بك مكان "ضع_رابط_التضمين_هنا"
-    const channels = [
-      {
-        id: "main-live",
-        name: "البث الخاص — المغني لايف",
-        category: "special",
-        catName: "بث خاص",
-        icon: "📡",
-        streams: [
-          { label: "السيرفر 1", url: "ضع_رابط_التضمين_هنا", type: "embed" },
-          { label: "السيرفر 2", url: "ضع_رابط_التضمين_الاحتياطي_هنا", type: "embed" }
-        ]
-      },
-      {
-        id: "ssc-1",
-        name: "الرياضية السعودية 1",
-        category: "sports",
-        catName: "رياضة",
-        icon: "⚽",
-        streams: [
-          { label: "جودة عالية", url: "ضع_رابط_القناة_هنا", type: "embed" }
-        ]
-      },
-      {
-        id: "ekhbariya",
-        name: "قناة الإخبارية",
-        category: "news",
-        catName: "أخبار",
-        icon: "📰",
-        streams: [
-          { label: "بث مباشر", url: "ضع_رابط_القناة_هنا", type: "embed" }
-        ]
-      },
-      {
-        id: "makkah",
-        name: "القرآن الكريم — مكة",
-        category: "islamic",
-        catName: "إسلامية",
-        icon: "🕋",
-        streams: [
-          { label: "بث مباشر", url: "ضع_رابط_القناة_هنا", type: "embed" }
-        ]
-      }
-    ];
+    // ==============================
+    // نظام الرقم السري (2121)
+    // ==============================
+    const SECRET_PIN = '2121';
+    let enteredPin = '';
 
-    let activeChannel = channels[0];
-    let activeStreamIndex = 0;
-    let activeTab = 'all';
-    let hlsInstance = null;
-
-    function getFavorites() {
-      return JSON.parse(localStorage.getItem('almoghani_live_favs') || '[]');
-    }
-
-    function toggleFavorite(e, id) {
-      e.stopPropagation();
-      let favs = getFavorites();
-      if (favs.includes(id)) {
-        favs = favs.filter(item => item !== id);
-      } else {
-        favs.push(id);
-      }
-      localStorage.setItem('almoghani_live_favs', JSON.stringify(favs));
-      renderGrid();
-    }
-
-    function playChannel(channel) {
-      activeChannel = channel;
-      activeStreamIndex = 0;
-      document.getElementById('current-title').textContent = channel.name;
-      document.getElementById('current-desc').textContent = `القسم: ${channel.catName} • يعمل الآن`;
-
-      renderServerButtons();
-      loadPlayer(channel.streams[0]);
-      renderGrid();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderServerButtons() {
-      const container = document.getElementById('server-buttons');
-      container.innerHTML = '';
-      activeChannel.streams.forEach((srv, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'srv-btn' + (idx === activeStreamIndex ? ' active' : '');
-        btn.textContent = srv.label;
-        btn.onclick = () => {
-          activeStreamIndex = idx;
-          renderServerButtons();
-          loadPlayer(srv);
-        };
-        container.appendChild(btn);
-      });
-    }
-
-    function loadPlayer(stream) {
-      const iframe = document.getElementById('embed-player');
-      const video = document.getElementById('hls-player');
-
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-
-      if (stream.type === 'm3u8' || stream.url.includes('.m3u8')) {
-        iframe.style.display = 'none';
-        iframe.src = '';
-        video.style.display = 'block';
-
-        if (Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(stream.url);
-          hlsInstance.attachMedia(video);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((dot, i) => {
+        if (i < enteredPin.length) {
+          dot.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 border border-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.7)] transition';
         } else {
-          video.src = stream.url;
-          video.play();
-        }
-      } else {
-        video.pause();
-        video.style.display = 'none';
-        iframe.style.display = 'block';
-        iframe.src = stream.url;
-      }
-    }
-
-    function reloadStream() {
-      loadPlayer(activeChannel.streams[activeStreamIndex]);
-    }
-
-    function copyPageLink() {
-      navigator.clipboard.writeText(window.location.href);
-      alert('✅ تم نسخ رابط صفحة البث!');
-    }
-
-    function filterTab(tab, btn) {
-      activeTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderGrid();
-    }
-
-    function renderGrid() {
-      const grid = document.getElementById('channels-grid');
-      const query = document.getElementById('search-box').value.trim().toLowerCase();
-      const favs = getFavorites();
-      grid.innerHTML = '';
-
-      channels.forEach(ch => {
-        const matchSearch = ch.name.toLowerCase().includes(query);
-        const matchTab = activeTab === 'all' ||
-                         (activeTab === 'fav' && favs.includes(ch.id)) ||
-                         ch.category === activeTab;
-
-        if (matchSearch && matchTab) {
-          const isFav = favs.includes(ch.id);
-          const isPlaying = activeChannel.id === ch.id;
-
-          const card = document.createElement('div');
-          card.className = 'channel-card' + (isPlaying ? ' playing' : '');
-          card.onclick = () => playChannel(ch);
-          card.innerHTML = `
-            <div class="card-top">
-              <div class="ch-icon">${ch.icon}</div>
-              <button class="fav-toggle ${isFav ? 'saved' : ''}" onclick="toggleFavorite(event, '${ch.id}')" title="إضافة للمفضلة">
-                ${isFav ? '★' : '☆'}
-              </button>
-            </div>
-            <div class="card-body">
-              <h3>${ch.name}</h3>
-              <span>${ch.catName}</span>
-            </div>
-            <div class="watch-label">${isPlaying ? '● قيد التشغيل الآن' : '▶ تشغيل القناة'}</div>
-          `;
-          grid.appendChild(card);
+          dot.className = 'w-3.5 h-3.5 rounded-full border border-slate-600 bg-obsidian-900 transition';
         }
       });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      playChannel(channels[0]);
-    });
+    function pressPin(num) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += num;
+      document.getElementById('pin-error').textContent = '';
+      updatePinDots();
+
+      if (enteredPin.length === 4) {
+        if (enteredPin === SECRET_PIN) {
+          document.getElementById('pin-lock-screen').classList.add('hidden');
+          enteredPin = '';
+          updatePinDots();
+          showToast('تم فتح اللوحة بنجاح');
+        } else {
+          const card = document.getElementById('pin-card');
+          card.classList.add('shake');
+          document.getElementById('pin-error').textContent = 'الرقم السري غير صحيح، حاول مرة أخرى';
+          setTimeout(() => {
+            card.classList.remove('shake');
+            enteredPin = '';
+            updatePinDots();
+          }, 420);
+        }
+      }
+    }
+
+    function clearPin() {
+      enteredPin = '';
+      document.getElementById('pin-error').textContent = '';
+      updatePinDots();
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function lockApp() {
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+      document.getElementById('pin-lock-screen').classList.remove('hidden');
+    }
+
+    // تغيير لون الثيم في اللوحة
+    function setAccentTheme(theme) {
+      document.body.setAttribute('data-accent', theme);
+      const names = { emerald: 'الزمردي والذهبي', cyan: 'الأزرق السيان', burgundy: 'العنابي الفاخر' };
+      showToast('تم تغيير الثيم إلى: ' + names[theme]);
+    }
+
+    // ==============================
+    // قوالب التصاميم الجاهزة (5 قوالب)
+    // ==============================
+    const DESIGN_TEMPLATES = {
+      landing: {
+        filename: 'landing-almoghani.html',
+        reply: 'تم تصميم <strong>صفحة هبوط عصرية</strong> لموقع almoghani.net بلمسة كحلي داكن وأخضر زمردي مع إضاءات ذهبية.',
+        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-[#091118] text-white min-h-screen">
+  <nav class="flex items-center justify-between px-6 py-4 border-b border-emerald-900/50 bg-[#0b151d]/80 backdrop-blur">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-emerald-800 border border-amber-400/50 flex items-center justify-center font-extrabold text-amber-300">م</div>
+      <span class="font-extrabold text-lg">almoghani.net</span>
+    </div>
+    <button class="px-4 py-2 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 text-slate-950 text-xs font-extrabold">ابدأ الآن</button>
+  </nav>
+  <section class="relative overflow-hidden px-6 py-16 text-center max-w-3xl mx-auto">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-600/20 blur-3xl rounded-full pointer-events-none"></div>
+    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-4">منصة التصميم والذكاء الاصطناعي</span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mb-5">حوّل أفكارك إلى <span class="text-amber-400">تصاميم حية</span> في ثوانٍ</h1>
+    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">مساعد almoghani.net الذكي يمنحك واجهات احترافية، أكواد نظيفة، ومعاينة فورية مع دعم رفع الملفات الضخمة بسلاسة.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <button class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm shadow-lg shadow-emerald-950/60">جرّب المساعد مجاناً</button>
+      <button class="px-6 py-3 rounded-xl border border-slate-700 hover:border-amber-400/60 font-bold text-sm">استعراض الأعمال</button>
+    </div>
+  </section>
+</body>
+</html>`
+      },
+
+      dashboard: {
+        filename: 'analytics-dashboard.html',
+        reply: 'تم إنشاء <strong>لوحة تحكم إحصائيات تفاعلية</strong> بالوضع الداكن مع بطاقات KPI ورسوم بيانية.',
+        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-[#0b0f14] text-slate-100 p-5 min-h-screen">
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-xl font-extrabold">لوحة تحكم <span class="text-amber-400">almoghani.net</span></h1>
+      <p class="text-xs text-slate-400">ملخص الأداء الشهري للمشاريع والزيارات</p>
+    </div>
+    <span class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-700/60 text-emerald-300 text-xs font-bold">● تحديث مباشر</span>
+  </header>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="p-4 rounded-2xl bg-[#141c25] border border-slate-800">
+      <p class="text-xs text-slate-400 mb-1">إجمالي المبيعات</p>
+      <p class="text-2xl font-extrabold text-white">48,920 ر.س</p>
+      <span class="text-[11px] font-bold text-emerald-400">+18.4% هذا الشهر</span>
+    </div>
+    <div class="p-4 rounded-2xl bg-[#141c25] border border-slate-800">
+      <p class="text-xs text-slate-400 mb-1">الطلبات المنفّذة</p>
+      <p class="text-2xl font-extrabold text-white">312 طلب</p>
+      <span class="text-[11px] font-bold text-amber-400">+9.2% هذا الشهر</span>
+    </div>
+    <div class="p-4 rounded-2xl bg-[#141c25] border border-slate-800">
+      <p class="text-xs text-slate-400 mb-1">رضا العملاء</p>
+      <p class="text-2xl font-extrabold text-white">98.7%</p>
+      <span class="text-[11px] font-bold text-emerald-400">ممتاز</span>
+    </div>
+  </div>
+</body>
+</html>`
+      },
+
+      product: {
+        filename: 'luxury-product-card.html',
+        reply: 'تم تصميم <strong>بطاقة منتج فاخرة</strong> بتناغم الزمردي والذهبي مع زر إضافة للسلة تفاعلي.',
+        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-[#0b1016] min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-sm rounded-3xl overflow-hidden bg-[#131b24] border border-amber-500/30 shadow-2xl text-white">
+    <div class="relative h-52 bg-gradient-to-br from-emerald-900 via-[#0e2a24] to-[#0b1016] flex items-center justify-center p-6">
+      <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">الأكثر مبيعاً</span>
+      <div class="w-28 h-28 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 shadow-2xl flex items-center justify-center text-slate-950 font-extrabold text-3xl">م</div>
+    </div>
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-emerald-400">باقة هوية بصرية</span>
+        <span class="text-xs text-amber-400 font-bold">★ 4.9 (128)</span>
+      </div>
+      <h2 class="text-lg font-extrabold mb-2">باقة almoghani المتكاملة</h2>
+      <p class="text-xs text-slate-400 leading-relaxed mb-5">تشمل تصميم الشعار، دليل الهوية، قوالب السوشيال ميديا، وواجهة صفحة هبوط متجاوبة بالكامل.</p>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] text-slate-400 block line-through">1,200 ر.س</span>
+          <span class="text-xl font-extrabold text-amber-400">850 ر.س</span>
+        </div>
+        <button onclick="this.textContent='تمت الإضافة ✓'; this.classList.add('bg-emerald-500');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg">أضف إلى السلة</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`
+      },
+
+      login: {
+        filename: 'glass-login.html',
+        reply: 'تم تصميم <strong>واجهة تسجيل دخول زجاجية (Glassmorphism)</strong> جاهزة للاستخدام في مشاريعك.',
+        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-[#090d12] min-h-screen flex items-center justify-center p-6 text-white relative overflow-hidden">
+  <div class="w-72 h-72 bg-rose-600/20 blur-3xl rounded-full absolute top-10 right-10"></div>
+  <div class="w-72 h-72 bg-amber-500/15 blur-3xl rounded-full absolute bottom-10 left-10"></div>
+  <div class="relative w-full max-w-sm p-7 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl">
+    <h1 class="text-2xl font-extrabold text-center mb-1">مرحباً بعودتك</h1>
+    <p class="text-xs text-slate-400 text-center mb-6">سجّل دخولك إلى لوحة التحكم</p>
+    <div class="space-y-3 mb-5">
+      <input type="text" placeholder="اسم المستخدم" class="w-full px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
+      <input type="password" placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
+    </div>
+    <button class="w-full py-3 rounded-xl bg-gradient-to-l from-rose-600 to-rose-800 hover:opacity-90 font-bold text-sm shadow-lg transition">دخول</button>
+  </div>
+</body>
+</html>`
+      },
+
+      bio: {
+        filename: 'bio-links.html',
+        reply: 'تم إنشاء <strong>صفحة روابط سريعة (Bio)</strong> متجاوبة مع الجوال بأزرار أنيقة.',
+        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Cairo',sans-serif;}</style>
+</head>
+<body class="bg-[#0b1117] min-h-screen flex items-center justify-center p-6 text-white">
+  <div class="w-full max-w-sm text-center">
+    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-cyan-400 to-blue-700 p-1">
+      <div class="w-full h-full rounded-full bg-[#0b1117] flex items-center justify-center font-extrabold text-2xl text-cyan-300">م</div>
+    </div>
+    <h1 class="text-xl font-extrabold">almoghani.net</h1>
+    <p class="text-xs text-slate-400 mb-6">تصميم مواقع • تطبيقات • حلول رقمية</p>
+    <div class="space-y-3">
+      <a href="#" class="block py-3.5 px-5 rounded-2xl bg-[#131d27] border border-cyan-500/30 hover:border-cyan-400 font-bold text-sm transition">🌐 الموقع الرسمي</a>
+      <a href="#" class="block py-3.5 px-5 rounded-2xl bg-[#131d27] border border-slate-700 hover:border-cyan-400 font-bold text-sm transition">📺 البث المباشر</a>
+      <a href="#" class="block py-3.5 px-5 rounded-2xl bg-[#131d27] border border-slate-700 hover:border-cyan-400 font-bold text-sm transition">💼 معرض الأعمال</a>
+      <a href="#" class="block py-3.5 px-5 rounded-2xl bg-gradient-to-l from-cyan-500 to-blue-600 font-bold text-sm shadow-lg transition">✉️ تواصل معنا</a>
+    </div>
+  </div>
+</body>
+</html>`
+      }
+    };
+
+    let currentTemplateKey = 'landing';
+    let isSidebarOpen = true;
+
+    window.onload = function () {
+      loadPreset('landing', false);
+      setupDragAndDrop();
+
+      const chatInput = document.getElementById('chat-input');
+      chatInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      if (window.innerWidth < 1024) {
+        isSidebarOpen = false;
+        document.getElementById('right-sidebar').classList.add('translate-x-full');
+      }
+    };
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      showToast(html.classList.contains('dark') ? 'تم تفعيل الوضع الداكن' : 'تم تفعيل الوضع الفاتح');
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('right-sidebar');
+      isSidebarOpen = !isSidebarOpen;
+      if (window.innerWidth < 1024) {
+        sidebar.classList.toggle('translate-x-full', !isSidebarOpen);
+      } else {
+        sidebar.classList.toggle('hidden', !isSidebarOpen);
+      }
+    }
+
+    function setMobileView(view) {
+      const chatPanel = document.getElementById('chat-panel');
+      const previewPanel = document.getElementById('preview-panel');
+      const tabChat = document.getElementById('mobile-tab-chat');
+      const tabPreview = document.getElementById('mobile-tab-preview');
+
+      if (view === 'preview') {
+        chatPanel.classList.add('hidden');
+        previewPanel.classList.remove('hidden');
+        previewPanel.classList.add('flex');
+        tabPreview.className = 'px-2.5 py-1 text-xs font-bold rounded-lg accent-bg text-white transition';
+        tabChat.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      } else {
+        previewPanel.classList.add('hidden');
+        previewPanel.classList.remove('flex');
+        chatPanel.classList.remove('hidden');
+        tabChat.className = 'px-2.5 py-1 text-xs font-bold rounded-lg accent-bg text-white transition';
+        tabPreview.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      }
+    }
+
+    function switchSandboxTab(tab) {
+      const previewContainer = document.getElementById('sandbox-preview-container');
+      const codeContainer = document.getElementById('sandbox-code-container');
+      const previewBtn = document.getElementById('tab-preview-btn');
+      const codeBtn = document.getElementById('tab-code-btn');
+      const vpControls = document.getElementById('viewport-controls');
+
+      if (tab === 'preview') {
+        previewContainer.classList.remove('hidden');
+        codeContainer.classList.add('hidden');
+        vpControls.classList.remove('opacity-40', 'pointer-events-none');
+        previewBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold accent-bg text-white shadow-sm transition';
+        codeBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      } else {
+        previewContainer.classList.add('hidden');
+        codeContainer.classList.remove('hidden');
+        vpControls.classList.add('opacity-40', 'pointer-events-none');
+        codeBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold accent-bg text-white shadow-sm transition';
+        previewBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      }
+    }
+
+    function setPreviewSize(size) {
+      const wrapper = document.getElementById('preview-frame-wrapper');
+      const buttons = document.querySelectorAll('.vp-btn');
+      buttons.forEach(btn => {
+        if (btn.dataset.size === size) {
+          btn.className = 'vp-btn p-1.5 rounded-lg bg-white dark:bg-obsidian-700 accent-text transition';
+        } else {
+          btn.className = 'vp-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition';
+        }
+      });
+
+      if (size === 'desktop') wrapper.style.width = '100%';
+      if (size === 'tablet') wrapper.style.width = '768px';
+      if (size === 'mobile') wrapper.style.width = '390px';
+    }
+
+    function loadPreset(key, addMessage = true) {
+      const template = DESIGN_TEMPLATES[key];
+      if (!template) return;
+      currentTemplateKey = key;
+
+      document.getElementById('active-filename').textContent = template.filename;
+      document.getElementById('code-editor').value = template.code;
+      document.getElementById('live-preview-iframe').srcdoc = template.code;
+
+      if (addMessage) {
+        appendAssistantMessage(template.reply, template.filename);
+      }
+    }
+
+    function syncCodeToPreview() {
+      const code = document.getElementById('code-editor').value;
+      document.getElementById('live-preview-iframe').srcdoc = code;
+    }
+
+    function copyCurrentCode() {
+      const editor = document.getElementById('code-editor');
+      const btnText = document.getElementById('copy-btn-text');
+      const temp = document.createElement('textarea');
+      temp.value = editor.value;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        btnText.textContent = 'تم النسخ ✓';
+        showToast('تم نسخ الكود إلى الحافظة');
+        setTimeout(() => { btnText.textContent = 'نسخ الكود'; }, 1800);
+      } catch (e) {
+        showToast('تعذّر نسخ الكود');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendUserMessage(text);
+      input.value = '';
+
+      let targetKey = 'landing';
+      if (text.includes('لوحة') || text.includes('إحصائ') || text.includes('داشبورد') || text.includes('مبيعات')) {
+        targetKey = 'dashboard';
+      } else if (text.includes('منتج') || text.includes('بطاقة') || text.includes('متجر') || text.includes('سلة')) {
+        targetKey = 'product';
+      } else if (text.includes('دخول') || text.includes('تسجيل')) {
+        targetKey = 'login';
+      } else if (text.includes('روابط') || text.includes('بايو') || text.includes('bio')) {
+        targetKey = 'bio';
+      }
+
+      setTimeout(() => {
+        loadPreset(targetKey, true);
+      }, 350);
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      sendMessage();
+    }
+
+    function insertCodeSnippet() {
+      const input = document.getElementById('chat-input');
+      input.value += (input.value ? '\n' : '') + '<button class="bg-emerald-600 text-white px-4 py-2 rounded-xl">زر مخصص</button>';
+      input.focus();
+    }
+
+    function startNewChat() {
+      const container = document.getElementById('messages-container');
+      container.innerHTML = '';
+      appendAssistantMessage('تم فتح <strong>محادثة جديدة</strong>. اختر تصميماً من الأزرار بالأعلى أو اكتب طلبك الآن.', null);
+      showToast('تم بدء محادثة جديدة');
+    }
+
+    function appendUserMessage(text) {
+      const container = document.getElementById('messages-container');
+      const div = document.createElement('div');
+      div.className = 'flex items-start justify-end gap-3';
+      div.innerHTML = `
+        <div class="max-w-xl rounded-2xl rounded-tl-sm accent-bg text-white p-3.5 text-sm leading-relaxed shadow-md">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendAssistantMessage(htmlContent, filename) {
+      const container = document.getElementById('messages-container');
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-3 max-w-3xl';
+      const badge = filename
+        ? `<div class="mt-3 flex flex-wrap items-center gap-2">
+             <button onclick="switchSandboxTab('preview'); if(window.innerWidth<1024) setMobileView('preview');" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition">معاينة حية ↗</button>
+             <button onclick="switchSandboxTab('code'); if(window.innerWidth<1024) setMobileView('preview');" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-mono font-bold transition" dir="ltr">${filename}</button>
+           </div>`
+        : '';
+
+      div.innerHTML = `
+        <div class="w-8 h-8 shrink-0 rounded-xl accent-bg border accent-border flex items-center justify-center text-white font-extrabold text-xs">م</div>
+        <div class="flex-1 rounded-2xl rounded-tr-sm bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/70 p-4 shadow-sm">
+          <div class="text-xs font-extrabold accent-text mb-1.5">مساعد almoghani.net AI</div>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">${htmlContent}</p>
+          ${badge}
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function setupDragAndDrop() {
+      const zone = document.getElementById('drop-zone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          zone.classList.add('border-goldAccent-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          zone.classList.remove('border-goldAccent-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30');
+        });
+      });
+      zone.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          handleFilesSelected(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleFilesSelected(files) {
+      Array.from(files).forEach(file => simulateChunkedUpload(file));
+    }
+
+    function simulateChunkedUpload(file) {
+      const list = document.getElementById('asset-list');
+      const card = document.createElement('div');
+      const sizeText = formatBytes(file.size);
+      const id = 'upload-' + Math.random().toString(36).slice(2, 8);
+
+      card.className = 'p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700/70';
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate" dir="ltr">${escapeHtml(file.name)}</p>
+            <p id="${id}-status" class="text-[10px] text-amber-600 dark:text-amber-400">جاري الرفع المجزأ... 0% • ${sizeText}</p>
+          </div>
+          <span id="${id}-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold">رفع</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="${id}-bar" class="h-full accent-bg w-0 transition-all duration-150"></div>
+        </div>
+      `;
+      list.prepend(card);
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 20) + 12;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(timer);
+          document.getElementById(`${id}-bar`).style.width = '100%';
+          document.getElementById(`${id}-status`).textContent = `مكتمل • ${sizeText} (Chunked)`;
+          document.getElementById(`${id}-status`).className = 'text-[10px] text-emerald-600 dark:text-emerald-400';
+          const badge = document.getElementById(`${id}-badge`);
+          badge.textContent = 'جاهز';
+          badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold';
+          showToast(`تم رفع الملف: ${file.name}`);
+        } else {
+          document.getElementById(`${id}-bar`).style.width = progress + '%';
+          document.getElementById(`${id}-status`).textContent = `جاري الرفع المجزأ... ${progress}% • ${sizeText}`;
+        }
+      }, 180);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
   </script>
 </body>
 </html>
